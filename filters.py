@@ -1,7 +1,17 @@
 import pandas as pd
 import numpy as np
+import os
 
-DATA_PATH = "data/TB_notifications_2026-05-26.csv"
+# Auto-detect CSV location (works locally in data/ folder AND on Streamlit Cloud in root)
+def _find_csv():
+    names = [
+        "data/TB_notifications_2026-05-26.csv",
+        "TB_notifications_2026-05-26.csv",
+    ]
+    for p in names:
+        if os.path.exists(p):
+            return p
+    raise FileNotFoundError("CSV file not found. Please check it is uploaded.")
 
 REGION_MAP = {
     "AFR": "Africa", "AMR": "Americas",
@@ -19,7 +29,8 @@ NUMERIC_COLS = [
 ]
 
 def load_data():
-    df = pd.read_csv(DATA_PATH, low_memory=False)
+    path = _find_csv()
+    df = pd.read_csv(path, low_memory=False)
     df["country"]     = df["country"].str.strip()
     df["g_whoregion"] = df["g_whoregion"].str.strip()
     for col in NUMERIC_COLS:
